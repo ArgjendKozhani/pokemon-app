@@ -1,0 +1,104 @@
+body{
+  text-align: center ;
+}
+.main-div {
+  text-align: center;
+}
+
+
+  .cards {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 90px;           
+  margin: 120px auto;   
+  justify-content: center; 
+  max-width: 1050px;   
+}
+
+
+
+.card {
+  text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  padding: 20px;
+   width: 150px;
+    height: 200px;
+    background-color: #ff6b01;
+    border-radius: 8px;
+    box-shadow: 15px 10px 8px rgba(0,0,0,0.2);
+    transition: transform 1.0s ease, background-color 1.2s ease;
+    cursor: pointer;
+}
+
+.card:hover {
+    transform: rotateY(360deg) scale(1.05);
+    background-color: #ffa34d;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+    text-decoration: underline;
+}
+
+
+button{
+    
+    margin-bottom: 2%;
+    background: linear-gradient(to bottom, #ffcb05, #ff6b01); 
+    border: 3px solid #3466af;
+    color: white;
+    font-size: 15px;
+    font-weight: bold;
+    text-transform: uppercase;
+    padding: 12px 3px;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 0 #3466af, 0 6px 12px rgba(0, 0, 0, 0.2);
+}
+h2 {
+  text-align: center;
+  margin-bottom: 20px; 
+font-size: 30px;
+  line-height: 1.4;    
+}
+.orange{
+  color: #c2330c;
+}
+
+button:hover {
+    background: linear-gradient(to bottom, #ff6b01, #ffcb05);
+    box-shadow: 0 2px 0 #3466af, 0 4px 8px rgba(0, 0, 0, 0.3);
+
+
+  }
+
+  p:hover{
+color: red;
+  }
+
+
+ @media (max-width: 767px) {
+
+.cards {
+     display: grid;
+     grid-template-columns: 1fr 1fr ;
+     justify-items: center;
+     align-items: center;
+
+ }
+
+ h2 {
+  text-align: center;
+  margin-bottom: 20px; 
+font-size: 20px;
+  line-height: 1.4;    
+}
+.card{
+   width: 100px;
+    height: 150px;
+    padding: 20px;
+   
+}
+
+ }
