@@ -1,54 +1,81 @@
 import { useState, useEffect } from "react";
-import "./DisplayPokemons.css"
+import "./DisplayPokemons.css";
 
 function DisplayPokemons() {
-    const [pokemons, setPokemons] = useState([]);
-    const [limit] = useState(4);
-    const [offset, setOffset] = useState(0);
+  const [pokemons, setPokemons] = useState([]);
+  const [limit] = useState(12);
+  const [offset, setOffset] = useState(0);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState(null);
+  const [copiedName, setCopiedName] = useState(null);
 
-    useEffect(() => {
-        async function showPokemons() {
-            const url = `https://pokeapi.co/api/v2/pokemon?limit=${limit}&offset=${offset}`;
-            const response = await fetch(url);
-            const showData = await response.json();
+  useEffect(() => {
+    async function fetchPokemons() {
+      setLoading(true);
+      setError(null);
+      try {
+        const url = `https://pokeapi.co/api/v2/pokemon?limit=${limit}&offset=${offset}`;
+        const response = await fetch(url);
+        if (!response.ok) throw new Error("Request failed");
+        const data = await response.json();
+        setPokemons((prev) => [...prev, ...data.results]);
+      } catch {
+        setError("Failed to load Pokémon. Please check your connection and try again.");
+      } finally {
+        setLoading(false);
+      }
+    }
+    fetchPokemons();
+  }, [limit, offset]);
 
-            setPokemons(prev => [...prev, ...showData.results]);
-        }
+  function getPokemonId(url) {
+    const parts = url.split("/").filter(Boolean);
+    return parts[parts.length - 1];
+  }
 
-        showPokemons();
-    }, [limit, offset]);
+  function handleCopy(pokemonName) {
+    navigator.clipboard.writeText(pokemonName);
+    setCopiedName(pokemonName);
+    setTimeout(() => setCopiedName(null), 1500);
+  }
 
-   return (
-  <>
-    <h2>Pokemons </h2>
-    <h2 className="orange">(Hover on pokemon name to copy it then paste it <br />
-    on search so you can view its stats)</h2> 
+  return (
+    <section className="pokedex-section">
+      <h2 className="section-title">Browse Pokémon</h2>
+      <p className="section-subtitle">
+        Click a Pokémon's name to copy it, then paste it in the search bar above.
+      </p>
 
-    <div className="cards">
-      {pokemons.map((pokemon, index) => (
-        <div key={pokemon.name} className="card">
-          <img
-            src={`https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${index + 1}.png`}
-            alt={pokemon.name}
-          />
-       <p
-  onClick={() => {
-    navigator.clipboard.writeText(pokemon.name);
-    alert("Copied! Name now paste it on the search input");
-  }}
->
-  {pokemon.name}
-</p>
-        </div>
-      ))}
-    </div>
+      {error && <p className="dp-error-message">{error}</p>}
 
-    <button onClick={() => setOffset(prev => prev + limit)}>
-      Load more
-    </button>
-  </>
-);
+      <div className="cards">
+        {pokemons.map((pokemon) => {
+          const id = getPokemonId(pokemon.url);
+          return (
+            <div key={pokemon.name} className="card" onClick={() => handleCopy(pokemon.name)} title="Click to copy name">
+              <img
+                src={`https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${id}.png`}
+                alt={pokemon.name}
+                loading="lazy"
+              />
+              <p className="pokemon-name">{pokemon.name}</p>
+              {copiedName === pokemon.name && (
+                <span className="copied-badge">✓ Copied!</span>
+              )}
+            </div>
+          );
+        })}
+      </div>
 
+      {loading && <p className="loading-text">Loading Pokémon…</p>}
+
+      {!loading && (
+        <button className="load-btn" onClick={() => setOffset((prev) => prev + limit)}>
+          Load More
+        </button>
+      )}
+    </section>
+  );
 }
 
 export default DisplayPokemons;
